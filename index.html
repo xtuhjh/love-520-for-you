@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>如果可以，就一直这样</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    background: #130a10;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 52px 24px 72px;
+  }
+
+  /* ── 封面 ── */
+  #cover {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeUp 1.2s ease both;
+    margin-bottom: 44px;
+  }
+
+  .petal-icon {
+    font-size: 64px;
+    line-height: 1;
+    margin-bottom: 22px;
+    animation: sway 3s ease-in-out infinite;
+  }
+
+  @keyframes sway {
+    0%,100% { transform: rotate(-6deg) scale(1); }
+    50%      { transform: rotate(6deg) scale(1.08); }
+  }
+
+  .date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,140,175,0.35);
+    border-radius: 999px;
+    padding: 5px 18px;
+    font-size: 12px;
+    color: rgba(255,190,215,0.8);
+    letter-spacing: 0.12em;
+    margin-bottom: 26px;
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-align: center;
+    line-height: 1.5;
+    color: rgba(255,200,220,0.95);
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.38);
+    letter-spacing: 0.1em;
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  /* ── 计数卡 ── */
+  .counter-card {
+    width: 100%;
+    max-width: 340px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,140,175,0.22);
+    border-radius: 24px;
+    padding: 30px 24px 24px;
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeUp 1.4s ease both;
+  }
+
+  .days-wrap {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .days-num {
+    font-size: 76px;
+    font-weight: 800;
+    letter-spacing: -3px;
+    line-height: 1;
+    background: linear-gradient(135deg, #ffc0d4 0%, #ff7aaa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .days-cn {
+    font-size: 22px;
+    color: rgba(255,200,220,0.55);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+  }
+
+  .days-caption {
+    font-size: 12px;
+    color: rgba(255,255,255,0.28);
+    letter-spacing: 0.12em;
+    margin-top: 6px;
+  }
+
+  .divider {
+    width: 48px;
+    height: 1px;
+    background: rgba(255,140,175,0.25);
+    margin: 18px auto;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-num {
+    font-size: 20px;
+    font-weight: 600;
+    color: #ffb3cc;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── 信 ── */
+  .section {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 8px;
+    animation: fadeUp 1.6s ease both;
+  }
+
+  .sec-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.28);
+    letter-spacing: 0.18em;
+    margin-bottom: 18px;
+    padding-left: 2px;
+  }
+
+  .letter-body {
+    font-size: 15px;
+    color: rgba(255,255,255,0.78);
+    line-height: 2.1;
+    letter-spacing: 0.02em;
+  }
+
+  .letter-body p { margin-bottom: 18px; }
+
+  .hl { color: #ffaac8; font-weight: 500; }
+
+  /* ── 时间轴 ── */
+  .timeline {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 44px;
+    animation: fadeUp 1.8s ease both;
+  }
+
+  .tl-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .tl-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 38px;
+    width: 1px;
+    height: calc(100% + 4px);
+    background: rgba(255,140,175,0.18);
+  }
+
+  .tl-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,140,175,0.38);
+    background: rgba(255,140,175,0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tl-content { padding-top: 4px; }
+
+  .tl-label {
+    font-size: 11px;
+    color: #ffaac8;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .tl-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.68);
+    line-height: 1.75;
+  }
+
+  /* ── 日常卡 ── */
+  .daily {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 44px;
+    animation: fadeUp 2s ease both;
+  }
+
+  .daily-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .daily-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,140,175,0.16);
+    border-radius: 18px;
+    padding: 20px 14px;
+    text-align: center;
+  }
+
+  .daily-card .dc-icon { font-size: 28px; margin-bottom: 10px; }
+
+  .dc-title {
+    font-size: 13px;
+    color: rgba(255,200,220,0.85);
+    font-weight: 500;
+    margin-bottom: 5px;
+    letter-spacing: 0.04em;
+  }
+
+  .dc-text {
+    font-size: 12px;
+    color: rgba(255,255,255,0.42);
+    line-height: 1.65;
+  }
+
+  /* ── 祝愿 ── */
+  .wish-section {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 44px;
+    animation: fadeUp 2.1s ease both;
+  }
+
+  .wish-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .wish-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,140,175,0.14);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+
+  .wish-icon { font-size: 22px; flex-shrink: 0; }
+
+  .wish-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.65;
+  }
+
+  /* ── 签名 ── */
+  .signature {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 52px;
+    text-align: right;
+    animation: fadeUp 2.3s ease both;
+    padding-bottom: 8px;
+  }
+
+  .sig-from {
+    font-size: 12px;
+    color: rgba(255,255,255,0.28);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+
+  .sig-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffaac8;
+    letter-spacing: 0.12em;
+  }
+
+  .sig-date {
+    font-size: 11px;
+    color: rgba(255,255,255,0.22);
+    margin-top: 5px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── 动画 ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    14%      { transform: scale(1.2); }
+    28%      { transform: scale(1); }
+    42%      { transform: scale(1.12); }
+  }
+
+  /* ── 浮动按钮 ── */
+  .float-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 22px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e8628a, #ff9abd);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    cursor: pointer;
+    z-index: 100;
+    animation: heartbeat 2.2s ease-in-out infinite;
+    border: none;
+    box-shadow: 0 4px 18px rgba(232,98,138,0.4);
+  }
+
+  /* ── 弹窗 ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s;
+  }
+
+  .modal-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: #1f0d18;
+    border: 1px solid rgba(255,140,175,0.32);
+    border-radius: 26px;
+    padding: 38px 26px 30px;
+    width: 88%;
+    max-width: 310px;
+    text-align: center;
+    transform: translateY(24px) scale(0.92);
+    transition: transform 0.35s;
+  }
+
+  .modal-overlay.show .modal {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-icon { font-size: 44px; margin-bottom: 18px; }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffaac8;
+    margin-bottom: 14px;
+    letter-spacing: 0.1em;
+  }
+
+  .modal-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    line-height: 2;
+    margin-bottom: 26px;
+  }
+
+  .modal-close {
+    display: inline-block;
+    padding: 11px 30px;
+    background: linear-gradient(135deg, #e8628a, #ff9abd);
+    border-radius: 999px;
+    font-size: 13px;
+    color: #fff;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="wrap">
+
+  <!-- 封面 -->
+  <div id="cover">
+    <div class="petal-icon">🌸</div>
+    <div class="date-badge">2026 · 05 · 20</div>
+    <h1>如果可以，<br>就一直这样</h1>
+    <p class="subtitle">写给她的，第 747 天</p>
+  </div>
+
+  <!-- 计数 -->
+  <div class="counter-card">
+    <div class="days-wrap">
+      <div class="days-num" id="dayCount">747</div>
+      <div class="days-cn">天</div>
+    </div>
+    <div class="days-caption">从 2024.05.04 到今天</div>
+    <div class="divider"></div>
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num" id="hoursCount">17928</div>
+        <div class="stat-label">小时</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="weekCount">106</div>
+        <div class="stat-label">周</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="monthCount">24</div>
+        <div class="stat-label">个月</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 信 -->
+  <div class="section">
+    <div class="sec-label">写给你 · A LETTER</div>
+    <div class="letter-body">
+      <p>
+        今天是 <span class="hl">520</span>，<br>
+        也是我们在一起的第 <span class="hl">747</span> 天。
+      </p>
+      <p>
+        想起那个五月初的开始，<br>
+        有些事情发生了，<br>
+        然后我的生活里就有了你。
+      </p>
+      <p>
+        慢慢地，<br>
+        我们的生活开始交叠在一起，<br>
+        从那以后，<br>
+        <span class="hl">我多了一个很想回家的理由</span>。
+      </p>
+      <p>
+        现在每天，<br>
+        出去的时候身边是你，<br>
+        回来的时候也是你。<br>
+        我越来越觉得，<br>
+        这才是我想要的生活的样子。
+      </p>
+      <p>
+        喜欢你这件事，<br>
+        好像每一天都在<span class="hl">悄悄变得更多一点</span>。
+      </p>
+    </div>
+  </div>
+
+  <!-- 时间轴 -->
+  <div class="timeline">
+    <div class="sec-label">我们的故事</div>
+
+    <div class="tl-item">
+      <div class="tl-dot">🌱</div>
+      <div class="tl-content">
+        <div class="tl-label">2024.05.04 · 第 1 天</div>
+        <div class="tl-text">一切都从这天开始了。<br>我们在一起了。</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot">🌤</div>
+      <div class="tl-content">
+        <div class="tl-label">慢慢地，天天在一起</div>
+        <div class="tl-text">出去玩一起，<br>待在家也一起，<br>这样的日子，我越来越喜欢。</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot">🌤</div>
+      <div class="tl-content">
+        <div class="tl-label">2025.05.04 · 一周年</div>
+        <div class="tl-text">一整年了。<br>谢谢你陪我走过春夏秋冬。</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot">🌸</div>
+      <div class="tl-content">
+        <div class="tl-label">2026.05.20 · 第 747 天</div>
+        <div class="tl-text">今天是520，<br>也是普通又特别的一天——<br>有你在，每天都算数。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 日常 -->
+  <div class="daily">
+    <div class="sec-label" style="margin-bottom:18px;">我们的日子</div>
+    <div class="daily-grid">
+      <div class="daily-card">
+        <div class="dc-icon">🌇</div>
+        <div class="dc-title">一起出门</div>
+        <div class="dc-text">逛街、散步、<br>随便去哪都好</div>
+      </div>
+      <div class="daily-card">
+        <div class="dc-icon">🏠</div>
+        <div class="dc-title">待在家里</div>
+        <div class="dc-text">不用做什么，<br>你在就够了</div>
+      </div>
+      <div class="daily-card">
+        <div class="dc-icon">🍜</div>
+        <div class="dc-title">一起吃饭</div>
+        <div class="dc-text">不知道吃什么，<br>但一起吃就香</div>
+      </div>
+      <div class="daily-card">
+        <div class="dc-icon">🌙</div>
+        <div class="dc-title">夜晚入睡</div>
+        <div class="dc-text">身边有你，<br>睡得踏实</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 祝愿 -->
+  <div class="wish-section">
+    <div class="sec-label" style="margin-bottom:18px;">我希望的</div>
+    <div class="wish-list">
+      <div class="wish-item">
+        <div class="wish-icon">✨</div>
+        <div class="wish-text">你开心顺遂，所有的事都朝好的方向走</div>
+      </div>
+      <div class="wish-item">
+        <div class="wish-icon">🌿</div>
+        <div class="wish-text">身体好好的，不要生病，不要委屈</div>
+      </div>
+      <div class="wish-item">
+        <div class="wish-icon">🗺</div>
+        <div class="wish-text">我们继续出去玩，把想去的地方都走一遍</div>
+      </div>
+      <div class="wish-item">
+        <div class="wish-icon">🤍</div>
+        <div class="wish-text">如果可以，就一直这样待在一起</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 签名 -->
+  <div class="signature">
+    <div class="sig-from">写给你的人</div>
+    <div class="sig-name">你的他</div>
+    <div class="sig-date">2026.05.20 · 第 747 天</div>
+  </div>
+
+</div>
+
+<!-- 浮动按钮 -->
+<button class="float-btn" onclick="showModal()" aria-label="打开心意">🌸</button>
+
+<!-- 弹窗 -->
+<div class="modal-overlay" id="modalOverlay" onclick="hideModal(event)">
+  <div class="modal">
+    <div class="modal-icon">💌</div>
+    <div class="modal-title">520 快乐</div>
+    <div class="modal-text">
+      你从来不知道，<br>
+      我有多喜欢现在的生活——<br>
+      每天出门有你，<br>
+      回来也有你。<br><br>
+      <span style="color:#ffaac8; font-weight:500;">谢谢你，一直在。</span>
+    </div>
+    <button class="modal-close" onclick="hideModal()">收下这份心意 🌸</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  /* ─── 粒子 ─── */
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* 花瓣形路径 */
+  function petalPos(t) {
+    const r = 8 + 4 * Math.sin(2 * t);
+    return {
+      x: r * Math.cos(t),
+      y: r * Math.sin(t)
+    };
+  }
+
+  function createPetal() {
+    const angle = Math.random() * Math.PI * 2;
+    const startX = Math.random() * W;
+    return {
+      x: startX,
+      y: -10,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: 0.5 + Math.random() * 0.9,
+      rot: Math.random() * Math.PI * 2,
+      rotV: (Math.random() - 0.5) * 0.04,
+      size: 3 + Math.random() * 4,
+      alpha: 0.3 + Math.random() * 0.4,
+      life: 0,
+      maxLife: 180 + Math.random() * 120
+    };
+  }
+
+  for (let i = 0; i < 30; i++) {
+    const p = createPetal();
+    p.y = Math.random() * H;
+    particles.push(p);
+  }
+
+  function drawPetal(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.size, p.size * 0.6, 0, 0, Math.PI * 2);
+    const progress = p.life / p.maxLife;
+    const a = p.alpha * (progress < 0.1 ? progress / 0.1 : progress > 0.8 ? (1 - progress) / 0.2 : 1);
+    ctx.fillStyle = `rgba(255, ${140 + Math.floor(Math.random() * 40)}, ${175 + Math.floor(Math.random() * 30)}, ${a.toFixed(2)})`;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    if (Math.random() < 0.15) particles.push(createPetal());
+    particles = particles.filter(p => p.life < p.maxLife);
+    particles.forEach(p => {
+      p.life++;
+      p.x += p.vx + Math.sin(p.life * 0.02) * 0.4;
+      p.y += p.vy;
+      p.rot += p.rotV;
+      drawPetal(p);
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  /* ─── 数字 ─── */
+  const days = 747;
+  document.getElementById('dayCount').textContent   = days;
+  document.getElementById('hoursCount').textContent = (days * 24).toLocaleString();
+  document.getElementById('weekCount').textContent  = Math.floor(days / 7);
+  document.getElementById('monthCount').textContent = Math.floor(days / 30);
+
+  /* ─── 弹窗 ─── */
+  window.showModal = function() {
+    document.getElementById('modalOverlay').classList.add('show');
+  };
+  window.hideModal = function(e) {
+    if (!e || e.target === document.getElementById('modalOverlay') || e.currentTarget.classList.contains('modal-close')) {
+      document.getElementById('modalOverlay').classList.remove('show');
+    }
+  };
+
+  setTimeout(() => { document.getElementById('modalOverlay').classList.add('show'); }, 2000);
+})();
+</script>
+</body>
+</html>
